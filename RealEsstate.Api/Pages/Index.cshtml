@@ -1,0 +1,120 @@
+@page
+@model RealEsstate.Api.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Find Your Dream Property</h1>
+                <p class="lead mb-4">Discover the perfect home or investment opportunity from our curated listings.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="/Listings" class="btn btn-light btn-lg">Browse Listings</a>
+                    <a href="/Listings/Create" class="btn btn-outline-light btn-lg">Post Listing</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <form method="get" action="/Listings" class="card p-4 mb-5">
+        <h5 class="mb-3">Quick Search</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by title or description..." value="@Request.Query["search"]">
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="Rent" selected="@(Request.Query["type"] == "Rent")">Rent</option>
+                    <option value="Sale" selected="@(Request.Query["type"] == "Sale")">Sale</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="city" class="form-control" placeholder="City" value="@Request.Query["city"]">
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="minPrice" class="form-control" placeholder="Min Price" value="@Request.Query["minPrice"]">
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="maxPrice" class="form-control" placeholder="Max Price" value="@Request.Query["maxPrice"]">
+            </div>
+        </div>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="/Listings" class="btn btn-outline-secondary">View All</a>
+        </div>
+    </form>
+
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="number">@Model.TotalListings</div>
+                <div class="text-muted">Total Listings</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="number">@Model.ActiveListings</div>
+                <div class="text-muted">Active Listings</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="number">@Model.RentListings</div>
+                <div class="text-muted">For Rent</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="number">@Model.SaleListings</div>
+                <div class="text-muted">For Sale</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h2 class="mb-3">Latest Listings</h2>
+        @if (Model.LatestListings != null && Model.LatestListings.Any())
+        {
+            <div class="row g-4">
+                @foreach (var listing in Model.LatestListings)
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card listing-card">
+                            @if (!string.IsNullOrEmpty(listing.ImageUrl))
+                            {
+                                <img src="@listing.ImageUrl" class="card-img-top" alt="@listing.Title" onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">
+                            }
+                            else
+                            {
+                                <img src="https://via.placeholder.com/400x200?text=No+Image" class="card-img-top" alt="@listing.Title">
+                            }
+                            <div class="card-body">
+                                <h5 class="card-title">@listing.Title</h5>
+                                <p class="card-text text-muted small">@listing.City, @listing.District</p>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="h5 text-primary mb-0">@listing.Price.ToString("C")</span>
+                                    <span class="badge bg-@(listing.Type == "Rent" ? "info" : "success")">@listing.Type</span>
+                                </div>
+                                <a href="/Listings/Details?id=@listing.Id" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4">
+                <a href="/Listings" class="btn btn-primary">View All Listings</a>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No listings available yet. <a href="/Listings/Create">Create the first one!</a>
+            </div>
+        }
+    </div>
+</div>

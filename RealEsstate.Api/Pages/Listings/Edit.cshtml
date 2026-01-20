@@ -1,0 +1,100 @@
+@page
+@model RealEsstate.Api.Pages.Listings.EditModel
+@{
+    ViewData["Title"] = "Edit Listing";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="mb-4">Edit Listing</h2>
+
+                @if (Model.Listing == null)
+                {
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Listing not found.
+                    </div>
+                    <a href="/Listings" class="btn btn-secondary">Back to Listings</a>
+                }
+                else
+                {
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="Listing.Id" />
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label asp-for="Listing.Title" class="form-label">Title *</label>
+                                <input asp-for="Listing.Title" class="form-control" />
+                                <span asp-validation-for="Listing.Title" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Listing.Type" class="form-label">Type *</label>
+                                <select asp-for="Listing.Type" class="form-select">
+                                    <option value="Rent">Rent</option>
+                                    <option value="Sale">Sale</option>
+                                </select>
+                                <span asp-validation-for="Listing.Type" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Listing.Description" class="form-label">Description</label>
+                            <textarea asp-for="Listing.Description" class="form-control" rows="5"></textarea>
+                            <span asp-validation-for="Listing.Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Listing.City" class="form-label">City *</label>
+                                <input asp-for="Listing.City" class="form-control" />
+                                <span asp-validation-for="Listing.City" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Listing.District" class="form-label">District *</label>
+                                <input asp-for="Listing.District" class="form-control" />
+                                <span asp-validation-for="Listing.District" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Listing.Price" class="form-label">Price *</label>
+                                <input asp-for="Listing.Price" class="form-control" type="number" step="0.01" min="0.01" />
+                                <span asp-validation-for="Listing.Price" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Listing.ImageUrl" class="form-label">Image URL</label>
+                                <input asp-for="Listing.ImageUrl" class="form-control" type="url" />
+                                <span asp-validation-for="Listing.ImageUrl" class="text-danger"></span>
+                                <small class="form-text text-muted">Enter a valid image URL</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input asp-for="Listing.IsActive" class="form-check-input" type="checkbox" />
+                                <label asp-for="Listing.IsActive" class="form-check-label">
+                                    Active Listing
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Update Listing</button>
+                            <a href="/Listings/Details?id=@Model.Listing.Id" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

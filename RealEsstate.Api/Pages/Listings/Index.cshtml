@@ -1,0 +1,117 @@
+@page
+@model RealEsstate.Api.Pages.Listings.IndexModel
+@{
+    ViewData["Title"] = "Listings";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Property Listings</h2>
+    <a href="/Listings/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Create Listing
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="Search..." value="@Model.SearchQuery">
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="Rent" selected="@(Model.TypeFilter == "Rent")">Rent</option>
+                    <option value="Sale" selected="@(Model.TypeFilter == "Sale")">Sale</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="city" class="form-control" placeholder="City" value="@Model.CityFilter">
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="minPrice" class="form-control" placeholder="Min Price" value="@Model.MinPrice">
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="maxPrice" class="form-control" placeholder="Max Price" value="@Model.MaxPrice">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Listings != null && Model.Listings.Any())
+{
+    <div class="row g-4">
+        @foreach (var listing in Model.Listings)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card listing-card">
+                    @if (!string.IsNullOrEmpty(listing.ImageUrl))
+                    {
+                        <img src="@listing.ImageUrl" class="card-img-top" alt="@listing.Title" onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">
+                    }
+                    else
+                    {
+                        <img src="https://via.placeholder.com/400x200?text=No+Image" class="card-img-top" alt="@listing.Title">
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@listing.Title</h5>
+                        <p class="card-text text-muted small mb-2">
+                            <i class="bi bi-geo-alt"></i> @listing.City, @listing.District
+                        </p>
+                        @if (!string.IsNullOrEmpty(listing.Description))
+                        {
+                            <p class="card-text small">@(listing.Description.Length > 100 ? listing.Description.Substring(0, 100) + "..." : listing.Description)</p>
+                        }
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="h5 text-primary mb-0">@listing.Price.ToString("C")</span>
+                            <span class="badge bg-@(listing.Type == "Rent" ? "info" : "success")">@listing.Type</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/Listings/Details?id=@listing.Id" class="btn btn-sm btn-outline-primary flex-fill">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                @if (Model.CurrentPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="?page=@(Model.CurrentPage - 1)&search=@Model.SearchQuery&type=@Model.TypeFilter&city=@Model.CityFilter&minPrice=@Model.MinPrice&maxPrice=@Model.MaxPrice">Previous</a>
+                    </li>
+                }
+                
+                @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" href="?page=@i&search=@Model.SearchQuery&type=@Model.TypeFilter&city=@Model.CityFilter&minPrice=@Model.MinPrice&maxPrice=@Model.MaxPrice">@i</a>
+                    </li>
+                }
+                
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="?page=@(Model.CurrentPage + 1)&search=@Model.SearchQuery&type=@Model.TypeFilter&city=@Model.CityFilter&minPrice=@Model.MinPrice&maxPrice=@Model.MaxPrice">Next</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+
+    <div class="text-center text-muted mt-3">
+        Showing @((Model.CurrentPage - 1) * Model.PageSize + 1) - @(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalItems)) of @Model.TotalItems listings
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No listings found. Try adjusting your filters or <a href="/Listings/Create">create a new listing</a>.
+    </div>
+}
